@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="German Bridge Scorer - 德國橋牌計分器 for 2-8 players">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="德國橋牌">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>🎴 德國橋牌計分器 German Bridge Scorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: #f5f5f5;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #667eea;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-info {
+            background: #4299e1;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .output {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 100px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        
+        .player-inputs {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .player-input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0 10px 0;
+            color: #667eea;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .tab {
+                font-size: 14px;
+                padding: 12px 8px;
+            }
+            
+            button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎴 德國橋牌計分器</h1>
+            <p>German Bridge Scorer - 2-8 Players</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('setup')">👥 Setup</button>
+            <button class="tab" onclick="showTab('play')">🎮 Play</button>
+            <button class="tab" onclick="showTab('results')">📊 Results</button>
+        </div>
+        
+        <!-- Setup Tab -->
+        <div id="setup" class="tab-content active">
+            <div class="section-title">Add Players</div>
+            <div class="form-group">
+                <label>Player Name:</label>
+                <input type="text" id="playerName" placeholder="Enter player name">
+            </div>
+            <button class="btn-success" onclick="addPlayer()">➕ Add Player</button>
+            
+            <div class="form-group">
+                <label>Player List:</label>
+                <textarea id="playerList" readonly></textarea>
+            </div>
+
+            <div class="section-title">Start Game</div>
+            <button class="btn-primary" onclick="startGame()">🚀 Start Game (Use All Players)</button>
+            <button class="btn-warning" onclick="clearAllData()" style="margin-top: 10px;">🗑️ Clear All Data</button>
+
+            <div class="output" id="setupOutput"></div>
+        </div>
+
+        <!-- Play Tab -->
+        <div id="play" class="tab-content">
+            <!-- Step 1: Round Settings & Bids -->
+            <div id="bidStep">
+                <div class="section-title">Step 1: Round Settings</div>
+                <div class="form-group">
+                    <label>Number of Cards:</label>
+                    <input type="number" id="numCards" value="13" min="1" max="13">
+                </div>
+
+                <div class="form-group">
+                    <label>Trump Suit:</label>
+                    <select id="trumpSuit">
+                        <option value="">Random</option>
+                        <option value="♠">♠ Spades (黑桃)</option>
+                        <option value="♥">♥ Hearts (紅心)</option>
+                        <option value="♦">♦ Diamonds (方塊)</option>
+                        <option value="♣">♣ Clubs (梅花)</option>
+                    </select>
+                </div>
+
+                <div class="section-title">Step 2: Enter Bids (Total must NOT equal cards!)</div>
+                <div id="startBidder" style="margin: 10px 0; padding: 10px; background: #fff3cd; border-radius: 8px; font-weight: bold; color: #856404;"></div>
+                <div id="bidInputs" class="player-inputs"></div>
+                <div id="bidTotal" style="margin: 10px 0; font-weight: bold; color: #667eea;"></div>
+
+                <button class="btn-primary" onclick="submitBids()">✅ Submit Bids</button>
+
+                <div class="output" id="bidOutput"></div>
+            </div>
+
+            <!-- Step 2: Tricks Won (hidden initially) -->
+            <div id="trickStep" style="display: none;">
+                <div class="section-title">Step 3: Enter Tricks Won (Total must equal cards)</div>
+                <div id="trickInfo" style="margin-bottom: 15px; padding: 10px; background: #e6f7ff; border-radius: 8px;"></div>
+                <div id="trickInputs" class="player-inputs"></div>
+                <div id="trickTotal" style="margin: 10px 0; font-weight: bold; color: #667eea;"></div>
+
+                <button class="btn-success" onclick="submitTricks()">✅ Submit Tricks & Record Round</button>
+                <button class="btn-warning" onclick="backToBids()" style="margin-left: 10px;">← Back to Bids</button>
+
+                <div class="output" id="trickOutput"></div>
+            </div>
+        </div>
+
+        <!-- Results Tab -->
+        <div id="results" class="tab-content">
+            <div class="section-title">View Results</div>
+            <button class="btn-info" onclick="showStandings()">🏆 Show Standings</button>
+            <button class="btn-info" onclick="showHistory()">📜 Show History</button>
+            <button class="btn-warning" onclick="finishGame()">🎉 Finish Game</button>
+
+            <div class="output" id="resultsOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        // German Bridge Scorer Logic
+        class GermanBridgeScorer {
+            constructor() {
+                this.currentGame = null;
+                this.completedGames = [];
+                this.playerPool = [];
+                this.suits = ['♠', '♥', '♦', '♣'];
+                this.suitNames = {
+                    '♠': 'Spades (黑桃)',
+                    '♥': 'Hearts (紅心)',
+                    '♦': 'Diamonds (方塊)',
+                    '♣': 'Clubs (梅花)'
+                };
+            }
+
+            addPlayer(name) {
+                if (!this.playerPool.includes(name)) {
+                    this.playerPool.push(name);
+                    return true;
+                }
+                return false;
+            }
+
+            getPlayers() {
+                return [...this.playerPool];
+            }
+
+            randomTrump() {
+                return this.suits[Math.floor(Math.random() * this.suits.length)];
+            }
+
+            getTrumpName(suit) {
+                return this.suitNames[suit] || suit;
+            }
+
+            startNewGame(playerNames) {
+                const numPlayers = playerNames.length;
+                if (numPlayers < 2 || numPlayers > 8) {
+                    throw new Error('Need 2-8 players');
+                }
+
+                const positions = numPlayers === 4
+                    ? ['N', 'E', 'S', 'W']
+                    : Array.from({length: numPlayers}, (_, i) => `P${i+1}`);
+
+                this.currentGame = {
+                    players: {},
+                    positions: positions,
+                    numPlayers: numPlayers,
+                    currentRound: 1,
+                    startedAt: new Date(),
+                    startBidderIndex: 0  // Track who starts bidding
+                };
+
+                positions.forEach((pos, i) => {
+                    this.currentGame.players[pos] = {
+                        name: playerNames[i],
+                        totalScore: 0,
+                        rounds: []
+                    };
+                });
+
+                return true;
+            }
+
+            getStartBidder() {
+                if (!this.currentGame) return null;
+                const index = this.currentGame.startBidderIndex;
+                const pos = this.currentGame.positions[index];
+                return {
+                    position: pos,
+                    name: this.currentGame.players[pos].name
+                };
+            }
+
+            validateBids(numCards, bids) {
+                const total = Object.values(bids).reduce((a, b) => a + b, 0);
+                if (total === numCards) {
+                    return {valid: false, message: `Invalid! Total bids (${total}) cannot equal cards (${numCards})`};
+                }
+                return {valid: true, message: 'Valid'};
+            }
+
+            recordRound(bids, tricksWon, numCards, trumpSuit) {
+                if (!this.currentGame) {
+                    throw new Error('No game in progress');
+                }
+
+                const roundNum = this.currentGame.currentRound;
+                const positions = this.currentGame.positions;
+
+                numCards = numCards || roundNum;
+                trumpSuit = trumpSuit || this.randomTrump();
+
+                const validation = this.validateBids(numCards, bids);
+                if (!validation.valid) {
+                    throw new Error(validation.message);
+                }
+
+                const totalTricks = Object.values(tricksWon).reduce((a, b) => a + b, 0);
+                if (totalTricks !== numCards) {
+                    throw new Error(`Total tricks must equal ${numCards}`);
+                }
+
+                const roundScores = {};
+                positions.forEach(pos => {
+                    const bid = bids[pos];
+                    const won = tricksWon[pos];
+                    const score = won === bid
+                        ? (won * won) + 10
+                        : -Math.pow(Math.abs(won - bid), 2);
+
+                    roundScores[pos] = score;
+
+                    this.currentGame.players[pos].totalScore += score;
+                    this.currentGame.players[pos].rounds.push({
+                        round: roundNum,
+                        numCards: numCards,
+                        bid: bid,
+                        won: won,
+                        score: score,
+                        trump: trumpSuit
+                    });
+                });
+
+                // Move to next start bidder (rotate)
+                this.currentGame.startBidderIndex = (this.currentGame.startBidderIndex + 1) % this.currentGame.numPlayers;
+
+                this.currentGame.currentRound++;
+                return {scores: roundScores, trump: trumpSuit};
+            }
+
+            getCurrentScores() {
+                if (!this.currentGame) return null;
+
+                return this.currentGame.positions.map(pos => {
+                    const player = this.currentGame.players[pos];
+                    return {
+                        position: pos,
+                        name: player.name,
+                        totalScore: player.totalScore,
+                        rounds: player.rounds.length
+                    };
+                });
+            }
+
+            getRoundHistory() {
+                if (!this.currentGame) return null;
+
+                const history = [];
+                this.currentGame.positions.forEach(pos => {
+                    const player = this.currentGame.players[pos];
+                    player.rounds.forEach(round => {
+                        history.push({
+                            round: round.round,
+                            cards: round.numCards,
+                            position: pos,
+                            name: player.name,
+                            bid: round.bid,
+                            won: round.won,
+                            score: round.score,
+                            trump: round.trump
+                        });
+                    });
+                });
+
+                return history.sort((a, b) => a.round - b.round || a.position.localeCompare(b.position));
+            }
+
+            finishGame() {
+                if (!this.currentGame) return null;
+
+                this.currentGame.finishedAt = new Date();
+                this.completedGames.push(this.currentGame);
+
+                const finalScores = this.getCurrentScores();
+                finalScores.sort((a, b) => b.totalScore - a.totalScore);
+
+                this.currentGame = null;
+                return finalScores;
+            }
+        }
+
+        // Global scorer instance
+        const scorer = new GermanBridgeScorer();
+
+        // Store current round data
+        let currentRoundData = {
+            numCards: null,
+            trumpSuit: null,
+            bids: null
+        };
+
+        // LocalStorage functions
+        function saveToLocalStorage() {
+            const data = {
+                playerPool: scorer.playerPool,
+                currentGame: scorer.currentGame,
+                completedGames: scorer.completedGames,
+                currentRoundData: currentRoundData
+            };
+            localStorage.setItem('germanBridgeData', JSON.stringify(data));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('germanBridgeData');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    scorer.playerPool = data.playerPool || [];
+                    scorer.currentGame = data.currentGame || null;
+                    scorer.completedGames = data.completedGames || [];
+                    currentRoundData = data.currentRoundData || {
+                        numCards: null,
+                        trumpSuit: null,
+                        bids: null
+                    };
+
+                    // Update UI
+                    updatePlayerList();
+
+                    if (scorer.currentGame) {
+                        createPlayerInputs();
+                        const output = document.getElementById('setupOutput');
+                        output.textContent = `✅ Game restored!\nRound ${scorer.currentGame.currentRound}\nPlayers: ${scorer.currentGame.positions.map(p => scorer.currentGame.players[p].name).join(', ')}`;
+                    }
+
+                    return true;
+                } catch (e) {
+                    console.error('Error loading data:', e);
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Clear all data? This will delete:\n- Player pool\n- Current game\n- All history\n\nThis cannot be undone!')) {
+                localStorage.removeItem('germanBridgeData');
+                location.reload();
+            }
+        }
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            registerServiceWorker();
+        });
+
+        // Register Service Worker for PWA
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registered:', registration);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            }
+        }
+
+        // UI Functions
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function addPlayer() {
+            const nameInput = document.getElementById('playerName');
+            const name = nameInput.value.trim();
+            const output = document.getElementById('setupOutput');
+
+            if (!name) {
+                output.textContent = '⚠️ Please enter a name';
+                return;
+            }
+
+            if (scorer.addPlayer(name)) {
+                nameInput.value = '';
+                updatePlayerList();
+                saveToLocalStorage();
+                output.textContent = `✅ Added ${name}`;
+            } else {
+                output.textContent = `⚠️ ${name} already exists`;
+            }
+        }
+
+        function updatePlayerList() {
+            const players = scorer.getPlayers();
+            const list = players.map((p, i) => `${i+1}. ${p}`).join('\n');
+            document.getElementById('playerList').value = list;
+        }
+
+        function startGame() {
+            const players = scorer.getPlayers();
+            const output = document.getElementById('setupOutput');
+
+            if (players.length < 2) {
+                output.textContent = `❌ Need at least 2 players. You have ${players.length}.`;
+                return;
+            }
+
+            if (players.length > 8) {
+                output.textContent = `❌ Maximum 8 players. You have ${players.length}.`;
+                return;
+            }
+
+            scorer.startNewGame(players);
+
+            createPlayerInputs();
+            saveToLocalStorage();
+
+            output.textContent = `✅ Game started with ${players.length} players!\nPositions: ${scorer.currentGame.positions.join(', ')}\nPlayers: ${players.join(', ')}\n\n👉 Go to Play tab!`;
+
+            // Switch to play tab
+            setTimeout(() => {
+                document.querySelectorAll('.tab')[1].click();
+            }, 1000);
+        }
+
+        function createPlayerInputs() {
+            const positions = scorer.currentGame.positions;
+            const players = positions.map(pos => scorer.currentGame.players[pos].name);
+
+            const bidInputs = document.getElementById('bidInputs');
+            const trickInputs = document.getElementById('trickInputs');
+
+            bidInputs.innerHTML = '';
+            trickInputs.innerHTML = '';
+
+            positions.forEach((pos, i) => {
+                const bidDiv = document.createElement('div');
+                bidDiv.className = 'player-input-row';
+                bidDiv.innerHTML = `
+                    <label>${pos} (${players[i]}):</label>
+                    <input type="number" id="bid_${pos}" value="0" min="0" oninput="updateBidTotal()">
+                `;
+                bidInputs.appendChild(bidDiv);
+
+                const trickDiv = document.createElement('div');
+                trickDiv.className = 'player-input-row';
+                trickDiv.innerHTML = `
+                    <label>${pos} (${players[i]}):</label>
+                    <input type="number" id="trick_${pos}" value="0" min="0" oninput="updateTrickTotal()">
+                `;
+                trickInputs.appendChild(trickDiv);
+            });
+
+            // Reset to bid step
+            document.getElementById('bidStep').style.display = 'block';
+            document.getElementById('trickStep').style.display = 'none';
+            updateBidTotal();
+            updateStartBidder();
+        }
+
+        function updateStartBidder() {
+            if (!scorer.currentGame) return;
+
+            const bidder = scorer.getStartBidder();
+            const startBidderDiv = document.getElementById('startBidder');
+
+            if (bidder) {
+                startBidderDiv.innerHTML = `👉 Start Bidder: ${bidder.position} (${bidder.name})`;
+            }
+        }
+
+        function updateBidTotal() {
+            if (!scorer.currentGame) return;
+
+            const positions = scorer.currentGame.positions;
+            let total = 0;
+            positions.forEach(pos => {
+                const value = parseInt(document.getElementById(`bid_${pos}`).value) || 0;
+                total += value;
+            });
+
+            const numCards = parseInt(document.getElementById('numCards').value);
+            const totalDiv = document.getElementById('bidTotal');
+
+            if (total === numCards) {
+                totalDiv.innerHTML = `Total: ${total} ❌ INVALID! Must NOT equal ${numCards}`;
+                totalDiv.style.color = '#e53e3e';
+            } else {
+                totalDiv.innerHTML = `Total: ${total} ✅ Valid (not ${numCards})`;
+                totalDiv.style.color = '#38a169';
+            }
+        }
+
+        function updateTrickTotal() {
+            if (!scorer.currentGame) return;
+
+            const positions = scorer.currentGame.positions;
+            let total = 0;
+            positions.forEach(pos => {
+                const value = parseInt(document.getElementById(`trick_${pos}`).value) || 0;
+                total += value;
+            });
+
+            const numCards = currentRoundData.numCards;
+            const totalDiv = document.getElementById('trickTotal');
+
+            if (total === numCards) {
+                totalDiv.innerHTML = `Total: ${total} ✅ Correct!`;
+                totalDiv.style.color = '#38a169';
+            } else {
+                totalDiv.innerHTML = `Total: ${total} ❌ Must equal ${numCards}`;
+                totalDiv.style.color = '#e53e3e';
+            }
+        }
+
+        function submitBids() {
+            const output = document.getElementById('bidOutput');
+
+            if (!scorer.currentGame) {
+                output.textContent = '❌ No game in progress!';
+                return;
+            }
+
+            const numCards = parseInt(document.getElementById('numCards').value);
+            const trumpSuit = document.getElementById('trumpSuit').value || null;
+            const positions = scorer.currentGame.positions;
+
+            const bids = {};
+            positions.forEach(pos => {
+                bids[pos] = parseInt(document.getElementById(`bid_${pos}`).value) || 0;
+            });
+
+            // Validate bids
+            const validation = scorer.validateBids(numCards, bids);
+            if (!validation.valid) {
+                output.textContent = `❌ ${validation.message}`;
+                return;
+            }
+
+            // Store round data
+            currentRoundData.numCards = numCards;
+            currentRoundData.trumpSuit = trumpSuit;
+            currentRoundData.bids = bids;
+
+            // Generate trump if random
+            const actualTrump = trumpSuit || scorer.randomTrump();
+            currentRoundData.actualTrump = actualTrump;
+
+            saveToLocalStorage();
+
+            // Show success and move to tricks step
+            output.textContent = `✅ Bids accepted!\n🎴 Trump: ${actualTrump} ${scorer.getTrumpName(actualTrump)}\n\nNow enter tricks won...`;
+
+            // Show trick info
+            const trickInfo = document.getElementById('trickInfo');
+            let infoText = `Round ${scorer.currentGame.currentRound} - ${numCards} cards - Trump: ${actualTrump} ${scorer.getTrumpName(actualTrump)}\n\nBids:\n`;
+            positions.forEach(pos => {
+                const player = scorer.currentGame.players[pos];
+                infoText += `  ${pos} (${player.name}): ${bids[pos]}\n`;
+            });
+            trickInfo.textContent = infoText;
+
+            // Switch to trick step
+            document.getElementById('bidStep').style.display = 'none';
+            document.getElementById('trickStep').style.display = 'block';
+
+            // Reset trick inputs
+            positions.forEach(pos => {
+                document.getElementById(`trick_${pos}`).value = 0;
+            });
+            updateTrickTotal();
+        }
+
+        function backToBids() {
+            document.getElementById('bidStep').style.display = 'block';
+            document.getElementById('trickStep').style.display = 'none';
+            document.getElementById('trickOutput').textContent = '';
+        }
+
+        function submitTricks() {
+            const output = document.getElementById('trickOutput');
+
+            if (!scorer.currentGame) {
+                output.textContent = '❌ No game in progress!';
+                return;
+            }
+
+            const positions = scorer.currentGame.positions;
+            const tricks = {};
+
+            positions.forEach(pos => {
+                tricks[pos] = parseInt(document.getElementById(`trick_${pos}`).value) || 0;
+            });
+
+            // Validate tricks total
+            const totalTricks = Object.values(tricks).reduce((a, b) => a + b, 0);
+            if (totalTricks !== currentRoundData.numCards) {
+                output.textContent = `❌ Total tricks (${totalTricks}) must equal ${currentRoundData.numCards}`;
+                return;
+            }
+
+            try {
+                const result = scorer.recordRound(
+                    currentRoundData.bids,
+                    tricks,
+                    currentRoundData.numCards,
+                    currentRoundData.actualTrump
+                );
+
+                saveToLocalStorage();
+
+                let outputText = `✅ Round ${scorer.currentGame.currentRound - 1} recorded!\n`;
+                outputText += `🎴 Trump: ${result.trump} ${scorer.getTrumpName(result.trump)}\n\n`;
+                outputText += `📊 Scores:\n`;
+
+                positions.forEach(pos => {
+                    const status = currentRoundData.bids[pos] === tricks[pos] ? '✓' : '✗';
+                    outputText += `  ${status} ${pos}: Bid ${currentRoundData.bids[pos]}, Won ${tricks[pos]} → ${result.scores[pos] >= 0 ? '+' : ''}${result.scores[pos]}\n`;
+                });
+
+                outputText += `\n🏆 Current Standings:\n`;
+                const standings = scorer.getCurrentScores();
+                standings.forEach(s => {
+                    outputText += `  ${s.position} ${s.name.padEnd(15)} ${s.totalScore >= 0 ? '+' : ''}${s.totalScore}\n`;
+                });
+
+                output.textContent = outputText;
+
+                // Reset to bid step for next round
+                setTimeout(() => {
+                    document.getElementById('bidStep').style.display = 'block';
+                    document.getElementById('trickStep').style.display = 'none';
+                    document.getElementById('bidOutput').textContent = '';
+                    document.getElementById('trickOutput').textContent = '';
+
+                    // Reset bid inputs
+                    positions.forEach(pos => {
+                        document.getElementById(`bid_${pos}`).value = 0;
+                    });
+                    updateBidTotal();
+                    updateStartBidder();  // Update for next round
+                }, 3000);
+
+            } catch (error) {
+                output.textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        function showStandings() {
+            const output = document.getElementById('resultsOutput');
+            const standings = scorer.getCurrentScores();
+
+            if (!standings) {
+                output.textContent = '❌ No game in progress';
+                return;
+            }
+
+            let text = '🏆 CURRENT STANDINGS (by position)\n';
+            text += '='.repeat(50) + '\n\n';
+            text += 'Position  Name            Score  Rounds\n';
+            text += '-'.repeat(50) + '\n';
+
+            standings.forEach(s => {
+                text += `${s.position.padEnd(9)} ${s.name.padEnd(15)} ${(s.totalScore >= 0 ? '+' : '') + s.totalScore.toString().padStart(5)} ${s.rounds.toString().padStart(6)}\n`;
+            });
+
+            output.textContent = text;
+        }
+
+        function showHistory() {
+            const output = document.getElementById('resultsOutput');
+            const history = scorer.getRoundHistory();
+
+            if (!history || history.length === 0) {
+                output.textContent = '❌ No rounds played yet';
+                return;
+            }
+
+            let text = '📜 ROUND HISTORY\n';
+            text += '='.repeat(70) + '\n\n';
+            text += 'Round  Cards  Pos  Name          Bid  Won  Score  Trump\n';
+            text += '-'.repeat(70) + '\n';
+
+            history.forEach(h => {
+                text += `${h.round.toString().padStart(5)}  ${h.cards.toString().padStart(5)}  ${h.position.padEnd(3)}  ${h.name.padEnd(12)}  ${h.bid.toString().padStart(3)}  ${h.won.toString().padStart(3)}  ${(h.score >= 0 ? '+' : '') + h.score.toString().padStart(5)}  ${h.trump}\n`;
+            });
+
+            output.textContent = text;
+        }
+
+        function finishGame() {
+            const output = document.getElementById('resultsOutput');
+            const finalScores = scorer.finishGame();
+
+            if (!finalScores) {
+                output.textContent = '❌ No game to finish';
+                return;
+            }
+
+            saveToLocalStorage();
+
+            let text = '🎉 GAME FINISHED!\n';
+            text += '='.repeat(50) + '\n\n';
+            text += '🏆 FINAL SCORES (by points):\n\n';
+            text += 'Position  Name            Score  Rounds\n';
+            text += '-'.repeat(50) + '\n';
+
+            finalScores.forEach(s => {
+                text += `${s.position.padEnd(9)} ${s.name.padEnd(15)} ${(s.totalScore >= 0 ? '+' : '') + s.totalScore.toString().padStart(5)} ${s.rounds.toString().padStart(6)}\n`;
+            });
+
+            const winner = finalScores[0];
+            text += `\n👑 WINNER: ${winner.name} (${winner.position}) with ${winner.totalScore} points!`;
+
+            output.textContent = text;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "German Bridge Scorer",
+  "short_name": "德國橋牌",
+  "description": "German Bridge scoring app for 2-8 players with automatic save",
+  "start_url": "./GermanBridge.html",
+  "display": "standalone",
+  "background_color": "#667eea",
+  "theme_color": "#667eea",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["games", "utilities"],
+  "lang": "zh-TW",
+  "dir": "ltr"
+}
+
